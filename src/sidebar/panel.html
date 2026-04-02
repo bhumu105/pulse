@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--vscode-font-family, 'Segoe UI', sans-serif);
+      font-size: var(--vscode-font-size, 13px);
+      color: var(--vscode-editor-foreground, #ccc);
+      background: var(--vscode-sideBar-background, #1e1e1e);
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--vscode-editor-foreground, #ccc);
+    }
+
+    .header .bolt { font-size: 16px; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--vscode-panel-border, #333);
+      margin: 10px 0;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--vscode-descriptionForeground, #888);
+      margin-bottom: 6px;
+    }
+
+    .card {
+      background: var(--vscode-editor-background, #252526);
+      border: 1px solid var(--vscode-panel-border, #333);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .cost-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .cost-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cost-tokens {
+      font-size: 12px;
+      color: var(--vscode-descriptionForeground, #888);
+    }
+
+    .cost-breakdown {
+      font-size: 11px;
+      color: var(--vscode-descriptionForeground, #888);
+    }
+
+    .cost-low { color: #4ec9b0; }
+    .cost-medium { color: #dcdcaa; }
+    .cost-high { color: #f44747; }
+
+    .burn-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--vscode-editor-foreground, #ccc);
+    }
+
+    .burn-projection {
+      font-size: 11px;
+      color: var(--vscode-descriptionForeground, #888);
+      margin-top: 2px;
+    }
+
+    .file-list {
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      font-size: 12px;
+    }
+
+    .file-row:hover {
+      background: var(--vscode-list-hoverBackground, #2a2d2e);
+      border-radius: 3px;
+      padding: 3px 4px;
+      margin: 0 -4px;
+    }
+
+    .file-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--vscode-editor-foreground, #ccc);
+    }
+
+    .file-stats {
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 11px;
+      color: var(--vscode-descriptionForeground, #888);
+      margin-left: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--vscode-progressBar-background, #333);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-low { background: #4ec9b0; }
+    .progress-medium { background: #dcdcaa; }
+    .progress-high { background: #f44747; }
+
+    .context-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--vscode-progressBar-background, #333);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: var(--vscode-textLink-foreground, #3794ff);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .score-value {
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 48px;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--vscode-descriptionForeground, #888);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .btn-compress {
+      background: #cc6a00;
+      color: #fff;
+    }
+
+    .btn-compress:hover {
+      background: #e07700;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--vscode-descriptionForeground, #888);
+      border: 1px solid var(--vscode-panel-border, #333);
+      margin-top: 6px;
+    }
+
+    .btn-reset:hover {
+      background: var(--vscode-list-hoverBackground, #2a2d2e);
+      color: var(--vscode-editor-foreground, #ccc);
+    }
+
+    .model-select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--vscode-panel-border, #333);
+      border-radius: 4px;
+      background: var(--vscode-editor-background, #252526);
+      color: var(--vscode-editor-foreground, #ccc);
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--vscode-descriptionForeground, #888);
+      font-size: 12px;
+      padding: 8px 0;
+    }
+
+    .projection-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--vscode-descriptionForeground, #888);
+      margin-top: 4px;
+    }
+    .proj-green { color: #4ec9b0; }
+    .proj-amber { color: #dcdcaa; }
+    .proj-red { color: #f44747; }
+
+    .file-icon {
+      cursor: help;
+      font-size: 11px;
+      margin-right: 3px;
+    }
+
+    .file-tip {
+      font-size: 10px;
+      color: var(--vscode-descriptionForeground, #888);
+      padding: 6px 0 2px;
+      font-style: italic;
+    }
+
+    .history-table {
+      width: 100%;
+      font-size: 11px;
+      border-collapse: collapse;
+    }
+    .history-table th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--vscode-descriptionForeground, #888);
+      padding: 2px 4px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .history-table td {
+      padding: 3px 4px;
+      color: var(--vscode-editor-foreground, #ccc);
+    }
+    .history-table tr:hover td {
+      background: var(--vscode-list-hoverBackground, #2a2d2e);
+    }
+    .history-row { cursor: pointer; }
+    .view-all-link {
+      font-size: 10px;
+      color: var(--vscode-textLink-foreground, #3794ff);
+      cursor: pointer;
+      margin-top: 4px;
+      display: inline-block;
+    }
+    .view-all-link:hover { text-decoration: underline; }
+
+    .popover {
+      display: none;
+      position: fixed;
+      background: var(--vscode-editor-background, #252526);
+      border: 1px solid var(--vscode-panel-border, #333);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 11px;
+      z-index: 100;
+      max-width: 260px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .popover.visible { display: block; }
+    .popover-title { font-weight: 700; margin-bottom: 4px; }
+    .popover-row { display: flex; justify-content: space-between; padding: 1px 0; }
+    .popover-label { color: var(--vscode-descriptionForeground, #888); }
+
+    .footer {
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="bolt">&#9889;</span>
+    <span>PULSE</span>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SESSION COST -->
+  <div class="section-label">Session Cost</div>
+  <div class="card">
+    <div class="cost-main">
+      <span id="total-cost" class="cost-value cost-low">$0.00</span>
+      <span id="total-tokens" class="cost-tokens">0 tokens</span>
+    </div>
+    <div class="cost-breakdown">
+      input: <span id="input-cost">$0.00</span> &nbsp; output: <span id="output-cost">$0.00</span>
+    </div>
+  </div>
+
+  <!-- BURN RATE -->
+  <div class="section-label">Burn Rate</div>
+  <div class="card">
+    <div id="burn-rate" class="burn-value">0 tok/min</div>
+    <div id="burn-projection" class="burn-projection">At this rate: $0.00/hour</div>
+    <div class="projection-row">
+      <span>Today's projection:</span>
+      <span id="daily-proj" class="proj-green">$0.00</span>
+    </div>
+    <div class="projection-row">
+      <span>Monthly projection:</span>
+      <span id="monthly-proj" class="proj-green">$0.00</span>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- FILES READ -->
+  <div class="section-label">Files Read</div>
+  <div class="card">
+    <div id="file-list" class="file-list">
+      <div class="empty-state">No files tracked yet</div>
+    </div>
+    <div id="file-tip" class="file-tip" style="display:none">Tip: Ask Claude to summarize expensive files instead of reading them repeatedly</div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- CONTEXT HEALTH -->
+  <div class="section-label">Context Health</div>
+  <div class="card">
+    <div class="context-label">
+      <span id="context-label">0% used</span>
+      <span id="context-tokens">0 / 200k</span>
+    </div>
+    <div class="progress-track">
+      <div id="context-fill" class="progress-fill progress-low" style="width: 0%"></div>
+    </div>
+    <button id="btn-compress" class="btn btn-compress">Compress Context</button>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- LAST PROMPT SCORE -->
+  <div class="section-label">Last Prompt</div>
+  <div class="card">
+    <div class="score-row">
+      <div class="score-bar-track">
+        <div id="score-fill" class="score-bar-fill" style="width: 0%"></div>
+      </div>
+      <span id="score-value" class="score-value">--</span>
+    </div>
+    <div id="score-label" class="score-label">No prompts scored yet</div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- FOOTER CONTROLS -->
+  <div class="footer">
+    <div class="section-label">Model</div>
+    <select id="model-select" class="model-select">
+      <option value="claude-sonnet-4-5">Sonnet 4.5</option>
+      <option value="claude-opus-4-5">Opus 4.5</option>
+      <option value="claude-haiku-4-5">Haiku 4.5</option>
+    </select>
+    <button id="btn-reset" class="btn btn-reset">Reset Session</button>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- PAST SESSIONS -->
+  <div class="section-label">Past Sessions</div>
+  <div class="card">
+    <div id="history-container">
+      <div class="empty-state">No past sessions</div>
+    </div>
+  </div>
+
+  <!-- Session detail popover -->
+  <div id="session-popover" class="popover"></div>
+
+  <script>
+    (function () {
+      var vscode = acquireVsCodeApi();
+
+      // ─── DOM references ──────────────────────────────
+      var elTotalCost = document.getElementById('total-cost');
+      var elTotalTokens = document.getElementById('total-tokens');
+      var elInputCost = document.getElementById('input-cost');
+      var elOutputCost = document.getElementById('output-cost');
+      var elBurnRate = document.getElementById('burn-rate');
+      var elBurnProjection = document.getElementById('burn-projection');
+      var elFileList = document.getElementById('file-list');
+      var elContextLabel = document.getElementById('context-label');
+      var elContextTokens = document.getElementById('context-tokens');
+      var elContextFill = document.getElementById('context-fill');
+      var elScoreFill = document.getElementById('score-fill');
+      var elScoreValue = document.getElementById('score-value');
+      var elScoreLabel = document.getElementById('score-label');
+      var elModelSelect = document.getElementById('model-select');
+      var elBtnCompress = document.getElementById('btn-compress');
+      var elBtnReset = document.getElementById('btn-reset');
+      var elDailyProj = document.getElementById('daily-proj');
+      var elMonthlyProj = document.getElementById('monthly-proj');
+      var elFileTip = document.getElementById('file-tip');
+      var elHistoryContainer = document.getElementById('history-container');
+      var elPopover = document.getElementById('session-popover');
+      var historyData = [];
+      var showAllHistory = false;
+
+      // ─── Formatting helpers ──────────────────────────
+      function formatCost(d) {
+        if (d < 0.01) return '$' + d.toFixed(4);
+        if (d < 1) return '$' + d.toFixed(3);
+        return '$' + d.toFixed(2);
+      }
+
+      function formatTokens(t) {
+        if (t >= 1000000) return (t / 1000000).toFixed(1) + 'M';
+        if (t >= 1000) return (t / 1000).toFixed(1) + 'k';
+        return t.toLocaleString();
+      }
+
+      function costClass(d) {
+        if (d < 0.50) return 'cost-low';
+        if (d < 2.00) return 'cost-medium';
+        return 'cost-high';
+      }
+
+      function progressClass(pct) {
+        if (pct < 50) return 'progress-low';
+        if (pct < 80) return 'progress-medium';
+        return 'progress-high';
+      }
+
+      function scoreDescription(s) {
+        if (s >= 80) return 'Excellent';
+        if (s >= 60) return 'Good';
+        if (s >= 40) return 'Decent';
+        if (s >= 20) return 'Needs work';
+        return 'Vague';
+      }
+
+      // ─── Update UI ───────────────────────────────────
+      function updateStats(stats) {
+        var totalTokens = stats.totalInputTokens + stats.totalOutputTokens;
+
+        // Cost
+        elTotalCost.textContent = formatCost(stats.totalCost);
+        elTotalCost.className = 'cost-value ' + costClass(stats.totalCost);
+        elTotalTokens.textContent = formatTokens(totalTokens) + ' tokens';
+        elInputCost.textContent = formatCost(stats.inputCost || 0);
+        elOutputCost.textContent = formatCost(stats.outputCost || 0);
+
+        // Burn rate
+        elBurnRate.textContent = formatTokens(stats.burnRate) + ' tok/min';
+        var hourlyRate = stats.burnRate * 60;
+        var hourlyCost = (hourlyRate / 1000000) * 3.0; // rough estimate
+        elBurnProjection.textContent = 'At this rate: ' + formatCost(hourlyCost) + '/hour';
+
+        // Cost projections
+        var daily = stats.dailyProjection || 0;
+        var monthly = stats.monthlyProjection || 0;
+        elDailyProj.textContent = formatCost(daily);
+        elMonthlyProj.textContent = formatCost(monthly);
+        elDailyProj.className = monthly < 10 ? 'proj-green' : monthly < 50 ? 'proj-amber' : 'proj-red';
+        elMonthlyProj.className = monthly < 10 ? 'proj-green' : monthly < 50 ? 'proj-amber' : 'proj-red';
+
+        // Files with cost warnings
+        var hasExpensive = false;
+        if (stats.topFiles && stats.topFiles.length > 0) {
+          var html = '';
+          for (var i = 0; i < stats.topFiles.length; i++) {
+            var f = stats.topFiles[i];
+            var name = f.path.split('/').pop() || f.path;
+            var icons = '';
+            if (f.cost > 0.010) {
+              icons += '<span class="file-icon" title="This file costs ' + formatCost(f.cost) + ' every time Claude reads it">&#9888;</span>';
+              hasExpensive = true;
+            }
+            if (f.reads > 3) {
+              icons += '<span class="file-icon" title="Read ' + f.reads + ' times this session">&#128257;</span>';
+            }
+            html += '<div class="file-row">';
+            html += '<span class="file-name" title="' + escapeHtml(f.path) + '">' + icons + escapeHtml(name) + '</span>';
+            html += '<span class="file-stats">' + formatTokens(f.tokens) + ' tok &nbsp;' + formatCost(f.cost) + '</span>';
+            html += '</div>';
+          }
+          elFileList.innerHTML = html;
+        } else {
+          elFileList.innerHTML = '<div class="empty-state">No files tracked yet</div>';
+        }
+        elFileTip.style.display = hasExpensive ? 'block' : 'none';
+
+        // Context health
+        var pct = stats.contextFillPercent || 0;
+        elContextLabel.textContent = pct + '% used';
+        elContextTokens.textContent = formatTokens(totalTokens) + ' / 200k';
+        elContextFill.style.width = pct + '%';
+        elContextFill.className = 'progress-fill ' + progressClass(pct);
+
+        // Score
+        if (stats.lastPromptScore !== null && stats.lastPromptScore !== undefined) {
+          elScoreFill.style.width = stats.lastPromptScore + '%';
+          elScoreValue.textContent = stats.lastPromptScore + '/100';
+          elScoreLabel.textContent = scoreDescription(stats.lastPromptScore);
+        }
+
+        // Model select
+        if (stats.model) {
+          elModelSelect.value = stats.model;
+        }
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // ─── History rendering ──────────────────────────
+      function formatDate(iso) {
+        var d = new Date(iso);
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function formatDuration(mins) {
+        if (mins < 60) return mins + 'm';
+        return Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+      }
+
+      function renderHistory() {
+        if (!historyData || historyData.length === 0) {
+          elHistoryContainer.innerHTML = '<div class="empty-state">No past sessions</div>';
+          return;
+        }
+        var sessions = historyData.slice().reverse();
+        var visible = showAllHistory ? sessions : sessions.slice(0, 5);
+        var html = '<table class="history-table"><tr><th>Date</th><th>Dur</th><th>Cost</th><th>Top file</th></tr>';
+        for (var i = 0; i < visible.length; i++) {
+          var s = visible[i];
+          var topName = s.topFile ? (s.topFile.split('/').pop() || s.topFile) : '-';
+          html += '<tr class="history-row" data-idx="' + i + '">';
+          html += '<td>' + formatDate(s.date) + '</td>';
+          html += '<td>' + formatDuration(s.duration) + '</td>';
+          html += '<td>' + formatCost(s.totalCost) + '</td>';
+          html += '<td style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escapeHtml(s.topFile || '') + '">' + escapeHtml(topName) + '</td>';
+          html += '</tr>';
+        }
+        html += '</table>';
+        if (!showAllHistory && sessions.length > 5) {
+          html += '<span class="view-all-link" id="view-all-history">View all (' + sessions.length + ')</span>';
+        } else if (showAllHistory && sessions.length > 5) {
+          html += '<span class="view-all-link" id="view-less-history">Show less</span>';
+        }
+        elHistoryContainer.innerHTML = html;
+
+        // Bind view all/less
+        var viewAll = document.getElementById('view-all-history');
+        if (viewAll) viewAll.addEventListener('click', function () { showAllHistory = true; renderHistory(); });
+        var viewLess = document.getElementById('view-less-history');
+        if (viewLess) viewLess.addEventListener('click', function () { showAllHistory = false; renderHistory(); });
+
+        // Bind row clicks for popover
+        var rows = elHistoryContainer.querySelectorAll('.history-row');
+        rows.forEach(function (row) {
+          row.addEventListener('click', function (e) {
+            var idx = parseInt(row.getAttribute('data-idx'), 10);
+            var sess = (showAllHistory ? sessions : sessions.slice(0, 5))[idx];
+            if (!sess) return;
+            var rect = row.getBoundingClientRect();
+            elPopover.innerHTML = '<div class="popover-title">Session ' + formatDate(sess.date) + '</div>'
+              + '<div class="popover-row"><span class="popover-label">Duration</span><span>' + formatDuration(sess.duration) + '</span></div>'
+              + '<div class="popover-row"><span class="popover-label">Tokens</span><span>' + formatTokens(sess.totalTokens) + '</span></div>'
+              + '<div class="popover-row"><span class="popover-label">Cost</span><span>' + formatCost(sess.totalCost) + '</span></div>'
+              + '<div class="popover-row"><span class="popover-label">Prompts</span><span>' + sess.promptCount + '</span></div>'
+              + '<div class="popover-row"><span class="popover-label">Top file</span><span>' + escapeHtml((sess.topFile || '-').split('/').pop() || '-') + '</span></div>';
+            elPopover.style.top = (rect.bottom + 4) + 'px';
+            elPopover.style.left = rect.left + 'px';
+            elPopover.classList.add('visible');
+          });
+        });
+      }
+
+      // Close popover on outside click
+      document.addEventListener('click', function (e) {
+        if (!elPopover.contains(e.target) && !e.target.closest('.history-row')) {
+          elPopover.classList.remove('visible');
+        }
+      });
+
+      // ─── Message handling ────────────────────────────
+      window.addEventListener('message', function (event) {
+        var msg = event.data;
+        if (msg.type === 'update') {
+          updateStats(msg.stats);
+        } else if (msg.type === 'history') {
+          historyData = msg.sessions || [];
+          renderHistory();
+        }
+      });
+
+      // ─── Button events ───────────────────────────────
+      elBtnCompress.addEventListener('click', function () {
+        vscode.postMessage({ command: 'compress' });
+      });
+
+      elBtnReset.addEventListener('click', function () {
+        vscode.postMessage({ command: 'reset' });
+      });
+
+      elModelSelect.addEventListener('change', function () {
+        vscode.postMessage({ command: 'changeModel', model: elModelSelect.value });
+      });
+
+      // Request history on load
+      vscode.postMessage({ command: 'getHistory' });
+    })();
+  </script>
+</body>
+</html>

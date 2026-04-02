@@ -1,0 +1,114 @@
+{
+  "name": "pulse",
+  "displayName": "Pulse",
+  "description": "Real-time Claude Code token usage, cost tracking, and context compression",
+  "version": "1.0.0",
+  "license": "MIT",
+  "publisher": "nikolashorvat",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bhumu105/pulse"
+  },
+  "keywords": ["claude", "anthropic", "tokens", "cost", "claude-code", "ai"],
+  "icon": "icons/pulse.png",
+  "galleryBanner": {
+    "color": "#1a1a2e",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pulse",
+          "title": "Pulse",
+          "icon": "icons/pulse.png"
+        }
+      ]
+    },
+    "views": {
+      "pulse": [
+        {
+          "type": "webview",
+          "id": "pulse.sidebar",
+          "name": "Pulse"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "pulse.installHooks",
+        "title": "Pulse: Install Claude Code Hooks"
+      },
+      {
+        "command": "pulse.reset",
+        "title": "Pulse: Reset Session"
+      },
+      {
+        "command": "pulse.compress",
+        "title": "Pulse: Compress Context"
+      }
+    ],
+    "configuration": {
+      "title": "Pulse",
+      "properties": {
+        "pulse.model": {
+          "type": "string",
+          "default": "claude-sonnet-4-5",
+          "enum": [
+            "claude-sonnet-4-5",
+            "claude-opus-4-5",
+            "claude-haiku-4-5"
+          ],
+          "description": "Claude model you are using with Claude Code"
+        },
+        "pulse.alertThreshold": {
+          "type": "number",
+          "default": 1.0,
+          "description": "Show alert every X dollars spent"
+        },
+        "pulse.alertsEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable dollar threshold alerts"
+        },
+        "pulse.anthropicApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Your Anthropic API key for context compression"
+        },
+        "pulse.compressionEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable context compression feature"
+        },
+        "pulse.promptScorerEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show prompt quality score in sidebar"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./ && npm run copy-hooks",
+    "watch": "tsc -watch -p ./",
+    "copy-hooks": "mkdir -p out/hooks out/sidebar && cp src/hooks/prompt.js out/hooks/prompt.js && cp src/hooks/tool.js out/hooks/tool.js && cp src/hooks/session-start.js out/hooks/session-start.js && cp src/sidebar/panel.html out/sidebar/panel.html",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}
